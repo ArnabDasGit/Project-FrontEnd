@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cw: 220px;
+  --ch: 308px;
+  --r:  12px;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: #080808;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Cinzel', serif;
+}
+
+/* ── SCENE ── */
+.scene {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+}
+
+/* ── DECK ── */
+.deck {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  /* will-change tells browser to promote to GPU layer */
+  will-change: transform;
+  transition: transform 0.25s ease;
+}
+.deck:hover { transform: translateY(-5px); }
+
+.deck-shadow {
+  position: absolute;
+  bottom: -18px; left: 50%;
+  transform: translateX(-50%);
+  width: 75%; height: 20px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 70%);
+  filter: blur(8px);
+}
+
+.deck-layer {
+  position: absolute; inset: 0;
+  border-radius: var(--r);
+  background: #111;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.deck-layer.l3 { transform: translate( 5px,-5px) rotate( 2deg); }
+.deck-layer.l2 { transform: translate( 3px,-3px) rotate( 1deg); }
+.deck-layer.l1 { transform: translate( 1px,-1px) rotate(.4deg); }
+
+.deck-top {
+  position: absolute; inset: 0;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+}
+.deck-top img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.deck-label {
+  position: absolute;
+  bottom: -32px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  color: rgba(255,220,100,0.45);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── FLYING CARD ── */
+/* Promoted to its own GPU composite layer — no layout thrashing */
+.card-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Force GPU composite layer */
+  will-change: transform, opacity;
+  transform: scale(0);
+  opacity: 0;
+  perspective: 800px;
+}
+
+.card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  border-radius: var(--r);
+}
+
+.card-face {
+  position: absolute; inset: 0;
+  border-radius: var(--r);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.75);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.card-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.front { transform: rotateY(0deg);   }
+.back  { transform: rotateY(180deg); }
+
+/* ── CLOSE BTN ── */
+.close-btn {
+  position: fixed; top: 22px; right: 24px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.8);
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  /* Only CSS transition allowed here — it's not part of the card animation */
+  transition: opacity 0.25s ease, background 0.2s;
+  backdrop-filter: blur(6px);
+}
+.close-btn.show { opacity: 1; pointer-events: all; }
+.close-btn:hover { background: rgba(255,255,255,0.16); }
